@@ -1,0 +1,50 @@
+# End-to-end test for the example app. Run from example/: maestro test .maestro/documents.yaml
+appId: com.amir9eng.visiondocuments.example
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "isAvailable\\(\\): true"
+    timeout: 60000
+
+# Happy path: the bundled sample invoice
+- tapOn: "Sample invoice"
+- extendedWaitUntil:
+    visible: "Invoice INV-2041"          # title
+    timeout: 60000
+- assertVisible: "Read in .* ms, on-device"
+- takeScreenshot: maestro-invoice-top
+- scrollUntilVisible:
+    element: "Table 1"
+- scrollUntilVisible:
+    element: "Business cards"
+    centerElement: true        # table cell
+- scrollUntilVisible:
+    element: "\\$70.00"
+    centerElement: true
+- scrollUntilVisible:
+    element: "List 1"
+- scrollUntilVisible:
+    element: ".*Late payments incur a 2% fee.*"
+    centerElement: true   # 3rd list item
+- scrollUntilVisible:
+    element: "Detected data"
+- scrollUntilVisible:
+    element: "USD 170.00"
+    centerElement: true                # moneyAmount → number + currency
+- scrollUntilVisible:
+    element: "\\+234 803 555 0142"
+    centerElement: true   # phoneNumber
+- scrollUntilVisible:
+    element: "billing@kanoprint.example"
+    centerElement: true
+- takeScreenshot: maestro-invoice-detected
+
+# Error path
+- scrollUntilVisible:
+    element: "Missing file"
+    direction: UP
+- tapOn: "Missing file"
+- extendedWaitUntil:
+    visible: "ERR_IMAGE_NOT_FOUND.*"
+    timeout: 15000
+- takeScreenshot: maestro-missing-file

@@ -1,0 +1,42 @@
+{
+  "expo": {
+    "name": "expo-vision-documents-example",
+    "slug": "expo-vision-documents-example",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.amir9eng.visiondocuments.example",
+      "appleTeamId": "A8G6PV6A65"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "expo.modules.visiondocuments.example"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "experiments": {
+      "autolinkingModuleResolution": true,
+      "tsconfigPaths": true
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pick a photo of a document to read it on-device.",
+          "cameraPermission": "Take a photo of a document to read it on-device."
+        }
+      ],
+      "expo-asset"
+    ]
+  }
+}

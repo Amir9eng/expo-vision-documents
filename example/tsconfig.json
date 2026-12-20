@@ -1,0 +1,14 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "expo-vision-documents": [
+        "../src/index.ts"
+      ],
+      "expo-vision-documents/*": [
+        "../src/*"
+      ]
+    }
+  }
+}
