@@ -36,7 +36,7 @@ func fileURL(from uri: String) throws -> URL {
   } else if let parsed = URL(string: uri), parsed.isFileURL {
     url = parsed
   } else {
-    throw InvalidImageURIException(uri)
+    throw InvalidImageUriException(uri)
   }
   guard FileManager.default.fileExists(atPath: url.path) else { throw ImageNotFoundException(uri) }
   return url
