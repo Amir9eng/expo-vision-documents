@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2
+
+- Fix the error code for an invalid `uri`: it was `ERR_INVALID_IMAGE_UR_I`, and is now `ERR_INVALID_IMAGE_URI` as documented.
+
 ## 0.1.1
 
 - README: add screenshots of a document being read. No code changes.
