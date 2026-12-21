@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- README: add screenshots of a document being read. No code changes.
+
 ## 0.1.0
 
 First release.
