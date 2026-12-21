@@ -2,6 +2,13 @@
 
 Read documents **on-device** in Expo and React Native with Apple's Vision framework (iOS 26+): full text, title, paragraphs, **tables as rows and cells**, **lists**, barcodes, and **detected data**: money amounts with currency, dates, phone numbers, emails, links, addresses, flight and tracking numbers.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Amir9eng/expo-vision-documents/main/docs/overlay.png" alt="An invoice with the table, list and detected data outlined" width="360">
+  <img src="https://raw.githubusercontent.com/Amir9eng/expo-vision-documents/main/docs/detected.png" alt="Detected address, dates, amounts, phone number, email and link" width="360">
+  <br>
+  <sub>A made-up invoice read by the example app: table in red, list in blue, detected data in green.</sub>
+</p>
+
 ```ts
 import { recognizeDocument } from 'expo-vision-documents';
 
