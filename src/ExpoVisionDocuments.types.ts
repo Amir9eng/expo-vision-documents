@@ -53,7 +53,10 @@ type DetectedBase = {
   box: Box;
 };
 
-/** Structured data Apple found in the text. Switch on `type` to get the right fields. */
+/**
+ * Structured data found in the text (Apple DataDetection on iOS, ML Kit Entity Extraction on Android).
+ * Switch on `type` to get the right fields. Android has no `measurement`; its addresses come with only `fullAddress`.
+ */
 export type DetectedData = DetectedBase &
   (
     | { type: 'link'; url: string }
@@ -95,11 +98,13 @@ export type DetectedDataType = DetectedData['type'];
 export type RecognizedDocument = {
   /** All the text, in reading order. */
   text: string;
-  /** The document's title, if Vision found one. */
+  /** The document's title, if Vision found one. Always `null` on Android. */
   title: string | null;
   /** Blocks of text in reading order. Table cells are included too. */
   paragraphs: TextBlock[];
+  /** Always empty on Android: ML Kit doesn't detect tables. */
   tables: Table[];
+  /** Always empty on Android: ML Kit doesn't detect lists. */
   lists: List[];
   /** Links, emails, phone numbers, addresses, dates, money amounts and more. */
   detectedData: DetectedData[];
@@ -108,11 +113,14 @@ export type RecognizedDocument = {
 };
 
 export type RecognizeOptions = {
-  /** BCP-47 languages, e.g. `['en-US', 'fr-FR']`. Default: detect automatically. */
+  /**
+   * BCP-47 languages, e.g. `['en-US', 'fr-FR']`. Default: detect automatically.
+   * On Android the text reader handles Latin scripts, and the first supported language here is used for detected data.
+   */
   languages?: string[];
-  /** Words to prefer, like product or company names. */
+  /** Words to prefer, like product or company names. iOS only. */
   customWords?: string[];
-  /** Default `true`. Turn off for codes, serial numbers and other non-words. */
+  /** Default `true`. Turn off for codes, serial numbers and other non-words. iOS only. */
   useLanguageCorrection?: boolean;
   /** Default `true`. */
   detectBarcodes?: boolean;
