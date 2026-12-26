@@ -1,0 +1,29 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.visiondocuments'
+version = '0.2.0'
+
+android {
+  namespace "expo.modules.visiondocuments"
+  defaultConfig {
+    versionCode 1
+    versionName "0.2.0"
+  }
+  lintOptions {
+    abortOnError false
+  }
+}
+
+dependencies {
+  // ML Kit, all on-device. "Bundled" models ship inside the app, so they work without Google Play services
+  // and without a download on first use (adds a few MB to the app).
+  implementation 'com.google.mlkit:text-recognition:16.0.1'
+  implementation 'com.google.mlkit:barcode-scanning:17.3.0'
+  // Links, emails, phone numbers, addresses, dates, money… Its language model downloads once (~5 MB), then runs offline.
+  implementation 'com.google.mlkit:entity-extraction:16.0.0-beta6'
+  // `await()` on Google's Task, so the ML Kit calls read top to bottom inside a coroutine.
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.10.2'
+}

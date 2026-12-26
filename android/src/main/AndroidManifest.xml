@@ -1,0 +1,5 @@
+<manifest xmlns:tools="http://schemas.android.com/tools">
+  <!-- Entity extraction (detected data) needs Android 8.0 (API 26); Expo apps start at API 24.
+       DataDetector only calls it on API 26+, so apps don't have to raise their minSdk. -->
+  <uses-sdk tools:overrideLibrary="com.google.mlkit.nl.entityextraction" />
+</manifest>
