@@ -1,6 +1,6 @@
 # expo-vision-documents
 
-Read documents **on-device** in Expo and React Native with Apple's Vision framework (iOS 26+): full text, title, paragraphs, **tables as rows and cells**, **lists**, barcodes, and **detected data**: money amounts with currency, dates, phone numbers, emails, links, addresses, flight and tracking numbers.
+Read documents **on-device** in Expo and React Native, with Apple's Vision framework on iOS 26+ and Google's ML Kit on Android: full text, title, paragraphs, **tables as rows and cells**, **lists**, barcodes, and **detected data**: money amounts with currency, dates, phone numbers, emails, links, addresses, flight and tracking numbers.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Amir9eng/expo-vision-documents/main/docs/overlay.png" alt="An invoice with the table, list and detected data outlined" width="360">
@@ -19,7 +19,7 @@ doc.tables[0].rows; // [["Item","Qty","Unit price","Amount"], ["Business cards",
 doc.detectedData;   // [{ type: "moneyAmount", amount: 170, currency: "USD", text: "$170.00", box }, …]
 ```
 
-- **No cloud, no API key, no cost per scan.** Runs on the Neural Engine. Images never leave the device.
+- **No cloud, no API key, no cost per scan.** Images never leave the device (Neural Engine on iOS, ML Kit on Android).
 - **Structure, not just OCR:** tables keep their rows and columns, lists keep their markers.
 - **Positions for everything:** each table, list, paragraph and detected item has a normalized `box`, ready for overlays.
 - Fully typed. `detectedData` is a discriminated union: `switch (d.type)` gives you the right fields.
@@ -28,7 +28,8 @@ doc.detectedData;   // [{ type: "moneyAmount", amount: 170, currency: "USD", tex
 |---|---|
 | iOS 26+ | ✅ |
 | iOS 16.4–18 | Installs and builds. `isAvailable()` returns `false`, `recognizeDocuments` rejects with `ERR_UNSUPPORTED_OS` |
-| Android, web | ❌ `isAvailable()` returns `false`, calls reject with `ERR_UNAVAILABLE` |
+| Android 7.0+ (API 24) | ✅ Text, paragraphs, barcodes and detected data. No tables, lists or title: see [Android](#android) |
+| Web | ❌ `isAvailable()` returns `false`, calls reject with `ERR_UNAVAILABLE` |
 
 Needs a [development build](https://docs.expo.dev/develop/development-builds/introduction/); it doesn't work in Expo Go. No config plugin, entitlement or permission is needed for the module itself. (Your app still needs camera or photo-library permission to *get* the image, e.g. through `expo-image-picker`.)
 
@@ -36,7 +37,7 @@ Needs a [development build](https://docs.expo.dev/develop/development-builds/int
 
 ```bash
 npx expo install expo-vision-documents
-npx expo run:ios
+npx expo run:ios      # or: npx expo run:android
 ```
 
 Bare React Native: install [`expo`](https://docs.expo.dev/bare/installing-expo-modules/) first, then `npx pod-install`.
@@ -50,7 +51,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { isAvailable, recognizeDocument } from 'expo-vision-documents';
 
 async function scanReceipt() {
-  if (!isAvailable()) return alert('Needs iOS 26');
+  if (!isAvailable()) return alert('Needs iOS 26 or Android');
 
   const result = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 1 });
   if (result.canceled) return;
@@ -115,7 +116,7 @@ Boxes are normalized (0 to 1) with a **top-left** origin, so they map straight o
 
 ### `isAvailable(): boolean`
 
-`true` on iOS 26 and newer. Synchronous.
+`true` on iOS 26 and newer and on Android. Synchronous.
 
 ### `recognizeDocument(uri, options?): Promise<RecognizedDocument | null>`
 
@@ -123,17 +124,17 @@ The first document in the image, or `null`. Most photos contain one document.
 
 ### `recognizeDocuments(uri, options?): Promise<RecognizedDocument[]>`
 
-Every document Vision found in the image.
+Every document found in the image. On Android the whole image counts as one document.
 
-`uri` must be a **local file**: a `file://` URI or an absolute path. That's what `expo-image-picker`, `expo-camera` and `expo-asset` (`localUri`) give you. EXIF orientation is handled for you.
+`uri` must be a **local file**: a `file://` URI or an absolute path (on Android a `content://` URI works too). That's what `expo-image-picker`, `expo-camera` and `expo-asset` (`localUri`) give you. EXIF orientation is handled for you.
 
 #### `RecognizeOptions`
 
 | Option | Type | Default | |
 |---|---|---|---|
-| `languages` | `string[]` | auto-detect | BCP-47, e.g. `['en-US', 'fr-FR']` |
-| `customWords` | `string[]` | `[]` | Words to prefer, like product or company names |
-| `useLanguageCorrection` | `boolean` | `true` | Turn off for codes and serial numbers |
+| `languages` | `string[]` | auto-detect | BCP-47, e.g. `['en-US', 'fr-FR']`. On Android: the language used for detected data |
+| `customWords` | `string[]` | `[]` | Words to prefer, like product or company names. iOS only |
+| `useLanguageCorrection` | `boolean` | `true` | Turn off for codes and serial numbers. iOS only |
 | `detectBarcodes` | `boolean` | `true` | |
 
 #### `RecognizedDocument`
@@ -173,8 +174,21 @@ Every item has `type`, `text` (the matched text, or `null` when Apple doesn't sa
 | `ERR_UNSUPPORTED_OS` | iOS older than 26 |
 | `ERR_INVALID_IMAGE_URI` | `uri` isn't a `file://` URI or an absolute path |
 | `ERR_IMAGE_NOT_FOUND` | No file at that path |
-| `ERR_RECOGNITION_FAILED` | Vision couldn't process the image (corrupt or unsupported format). `message` has Apple's reason |
-| `ERR_UNAVAILABLE` | Android or web |
+| `ERR_RECOGNITION_FAILED` | Vision or ML Kit couldn't process the image (corrupt or unsupported format). `message` has the reason |
+| `ERR_UNAVAILABLE` | Web |
+
+## Android
+
+Android uses [ML Kit](https://developers.google.com/ml-kit), all on-device: Text Recognition v2, Barcode Scanning and Entity Extraction. The text and barcode models ship inside your app (a few MB); no Google Play services needed.
+
+What's different from iOS:
+
+- **No `tables`, `lists` or `title`.** ML Kit doesn't detect them, so they're always empty / `null`. Table cells still come back as `paragraphs`, in reading order (row by row).
+- **One document per image.** `recognizeDocuments` returns at most one.
+- **Detected data needs Android 8.0+** and downloads a ~5 MB language model the first time (then works offline). Without a connection on first use, or on Android 7.x, `detectedData` is empty and everything else still works. Addresses come back as `fullAddress` only; there's no `measurement` type; card numbers and IBANs come back as `paymentIdentifier`. A detected item's `box` covers the whole line it's on.
+- **Latin scripts only** for now (English, French, Spanish, German, …).
+- **Small text reads less accurately than on iOS.** In the sample invoice, ML Kit read the email as `billing @ kanoprint.example`, so it wasn't detected as an email.
+- `customWords` and `useLanguageCorrection` are ignored.
 
 ## Good to know
 
@@ -193,7 +207,7 @@ These come from Apple's models, not this module:
 ```bash
 git clone https://github.com/Amir9eng/expo-vision-documents
 cd expo-vision-documents && npm install && npm run prepare
-cd example && npm install && npx expo run:ios
+cd example && npm install && npx expo run:ios   # or run:android
 ```
 
 End-to-end test with [Maestro](https://maestro.dev): `cd example && maestro test .maestro/documents.yaml`.
