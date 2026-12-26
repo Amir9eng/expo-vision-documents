@@ -1,7 +1,7 @@
 {
   "name": "expo-vision-documents",
-  "version": "0.1.2",
-  "description": "Apple Vision document reading for Expo and React Native: text, tables, lists and detected data (money, dates, phones, emails, links), on-device. iOS 26+.",
+  "version": "0.2.0",
+  "description": "On-device document reading for Expo and React Native: text, tables, lists and detected data (money, dates, phones, emails, links). Apple Vision on iOS 26+, ML Kit on Android.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
   "scripts": {
@@ -25,6 +25,9 @@
     "table-extraction",
     "ios",
     "swift",
+    "android",
+    "kotlin",
+    "ml-kit",
     "on-device"
   ],
   "repository": {
