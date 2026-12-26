@@ -6,11 +6,11 @@ export * from './ExpoVisionDocuments.types';
 class VisionDocumentsUnavailableError extends Error {
   code = 'ERR_UNAVAILABLE' as const;
   constructor() {
-    super('expo-vision-documents is only available on iOS.');
+    super('expo-vision-documents is only available on iOS and Android.');
   }
 }
 
-/** `true` on iOS 26 and newer. `false` on older iOS, Android and web. */
+/** `true` on iOS 26 and newer and on Android. `false` on older iOS and web. */
 export function isAvailable(): boolean {
   return NativeModule?.isAvailable() ?? false;
 }
